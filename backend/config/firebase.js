@@ -1,4 +1,3 @@
-
 import admin from "firebase-admin";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,22 +11,22 @@ export function getFirebaseAdmin() {
     return admin;
   }
 
-  const serviceAccountPath = path.resolve(
-    __dirname,
-    "..",
-    process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
-      "./firebase-service-account.json"
-  );
+  let serviceAccount;
 
-  if (!fs.existsSync(serviceAccountPath)) {
-    throw new Error(
-      `Firebase service account file not found: ${serviceAccountPath}`
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    // Cloud deployment
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  } else {
+    // Local development
+    const serviceAccountPath = path.resolve(
+      __dirname,
+      "..",
+      process.env.FIREBASE_SERVICE_ACCOUNT_PATH ||
+        "./firebase-service-account.json",
     );
-  }
 
-  const serviceAccount = JSON.parse(
-    fs.readFileSync(serviceAccountPath, "utf8")
-  );
+    serviceAccount = JSON.parse(fs.readFileSync(serviceAccountPath, "utf8"));
+  }
 
   admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
